@@ -100,6 +100,14 @@
   .tag { position: absolute; left: -6%; right: -6%; bottom: 22%; z-index: 2; transform: rotate(-8deg); background: var(--st); color: #fff;
     text-align: center; padding: 3cqw 0; font: 800 8.5cqw/1 system-ui, sans-serif; letter-spacing: .06em; text-transform: uppercase;
     box-shadow: 0 3px 8px rgba(0,0,0,.45); }
+  /* Veredicto de mi review (misma escala y colores que review.html) */
+  .vbadge { position: absolute; top: 13%; left: -7px; z-index: 3; max-width: 92%; padding: 2px 8px 2px 6px; border-radius: 0 999px 999px 0;
+    background: var(--vc); color: #fff; font: 800 10.5px/1.5 system-ui, sans-serif; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    box-shadow: 0 2px 5px rgba(0,0,0,.45); }
+  .review { margin-top: 16px; padding: 14px; border: 1px solid var(--sheet-border); border-radius: 12px; display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; justify-content: space-between; }
+  .review .rv { font-size: 14px; color: var(--sheet-muted); }
+  .review .rv b { display: block; font: 800 20px/1.2 system-ui, sans-serif; color: var(--vc, var(--sheet-text)); }
+  .review a { display: inline-flex; align-items: center; gap: 6px; background: #1f1712; color: #fff; text-decoration: none; border-radius: 10px; padding: 10px 16px; font: 600 14px system-ui, sans-serif; }
   .st-jugando { --st: var(--jugando); } .st-terminado { --st: var(--terminado); } .st-abandonado { --st: var(--abandonado); }
   .empty { color: var(--muted); padding: 30px 6px; }
 
@@ -151,6 +159,7 @@
     <button class="chip" data-v="nota" aria-pressed="true">Por nota</button>
     <button class="chip" data-v="estado" aria-pressed="false">Por estado</button>
     <button class="chip" data-v="genero" aria-pressed="false">Por género</button>
+    <button class="chip" data-v="review" aria-pressed="false">Por mi review</button>
   </div>
   <span class="sep"></span>
   <div class="chips">
@@ -181,6 +190,17 @@
   const ranked = [...GAMES].sort((a, b) => sc(b) - sc(a) || (b.reviews || 0) - (a.reviews || 0));
   ranked.forEach((g, i) => g.rank = i + 1);
 
+  const VERDICTS = ["Basura", "Olvidable", "Buen rato", "Joya", "Histórico"];
+  const VCOLOR = ["#7b818e", "#b0754f", "#2f9e44", "#1c7ed6", "#f08c00"];
+  // Review guardada por review.html: { verdict: 0-4 | null, ... }
+  function reviewOf(g) {
+    let r = null; try { r = JSON.parse(localStorage.getItem("review-juego-v1:" + g.id) || "null"); } catch (e) {}
+    if (!r) return null;
+    const started = Object.keys(r.v || {}).length > 0 || r.final != null ||
+      ["hours", "best", "worst", "who", "line", "notes"].some(k => (r[k] || "").trim()) || Object.values(r.c || {}).some(x => (x || "").trim());
+    return started ? { verdict: r.verdict ?? r.final ?? null } : null;
+  }
+
   let group = "nota", hideEndless = false;
 
   function caseHTML(g, small = true) {
@@ -196,6 +216,7 @@
         </div>
       </div>
       ${s !== "pendiente" ? `<div class="tag st-${s}">${ICON[s]} ${STATUS[s]}</div>` : ""}
+      ${(() => { const r = reviewOf(g); return r && r.verdict != null ? `<div class="vbadge" style="--vc:${VCOLOR[r.verdict]}">★ ${VERDICTS[r.verdict]}</div>` : ""; })()}
       <div class="sticker ${scoreClass(g.score)}">${g.score ?? "–"}</div>`;
   }
 
@@ -204,6 +225,11 @@
       const order = ["jugando", "pendiente", "terminado", "abandonado"];
       const label = { jugando: "Jugando ahora", pendiente: "Pendientes", terminado: "Terminados", abandonado: "Abandonados" };
       return order.map(k => ({ title: label[k], items: items.filter(g => st(g) === k) }));
+    }
+    if (group === "review") {
+      const v = g => { const r = reviewOf(g); return r ? (r.verdict ?? "progreso") : "sin"; };
+      return [4, 3, 2, 1, 0].map(i => ({ title: VERDICTS[i], items: items.filter(g => v(g) === i) }))
+        .concat([{ title: "Review a medias", items: items.filter(g => v(g) === "progreso") }, { title: "Sin review", items: items.filter(g => v(g) === "sin") }]);
     }
     if (group === "genero") {
       const main = g => g.genre.split(" / ")[0];
@@ -271,6 +297,12 @@
           <div class="seg" role="group" aria-label="Estado">
             ${Object.entries(STATUS).map(([k, v]) => `<button class="st-${k}" data-st="${k}" aria-pressed="${k === s}">${ICON[k] ? ICON[k] + " " : ""}${v}</button>`).join("")}
           </div>
+          ${(() => {
+            const r = reviewOf(g), href = "review.html?id=" + encodeURIComponent(g.id);
+            if (r && r.verdict != null) return `<div class="review" style="--vc:${VCOLOR[r.verdict]}"><div class="rv">Tu veredicto<b>★ ${VERDICTS[r.verdict]}</b></div><a href="${href}">✎ Editar review</a></div>`;
+            if (r) return `<div class="review"><div class="rv">Mi review<b>A medias</b></div><a href="${href}">✎ Seguir review</a></div>`;
+            return `<div class="review"><div class="rv">Mi review<b>Aún sin review</b></div><a href="${href}">✎ Hacer review</a></div>`;
+          })()}
         </div>
       </div>`;
     dlg.querySelector(".close").onclick = () => dlg.close();
@@ -290,6 +322,7 @@
   });
   $("endless").addEventListener("click", e => { hideEndless = !hideEndless; e.currentTarget.setAttribute("aria-pressed", hideEndless); render(); });
   $("q").addEventListener("input", render);
+  window.addEventListener("pageshow", e => { if (e.persisted) { try { statuses = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch (_) {} render(); } });
   let t; window.addEventListener("resize", () => { clearTimeout(t); t = setTimeout(render, 120); });
   render();
 })();

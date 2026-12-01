@@ -21,3 +21,7 @@ Abre http://localhost:8765.
 ## Instalar en el móvil
 
 Abre la web publicada y usa "Instalar app" / "Añadir a pantalla de inicio" (Chrome en Android) o Compartir → "Añadir a pantalla de inicio" (Safari en iPhone). Funciona sin conexión con la última versión cargada.
+
+## Reviews
+
+En la ficha de cada juego, "Hacer review" abre `review.html?id=<juego>` con nombre, año original, estudio y versión de Switch ya rellenados. Cada juego guarda su review en el navegador; el veredicto (Basura → Histórico) aparece sobre la caja y se puede agrupar la estantería "Por mi review". Desde la review se exporta un `.md` para el libreto.

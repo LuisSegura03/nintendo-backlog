@@ -1,0 +1,244 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Review de juego</title>
+<meta name="theme-color" content="#2b1c13">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icons/favicon-64.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday: a writing tool for a YouTube series
+   IDEA a game's review card: each criterion is a step on the ladder from Basura to Histórico
+   PICTURE the verdict staircase, five rising steps, criteria chips land on their step, the final verdict lights up
+   COLOUR white ground, ink #15161c, a five-colour verdict scale (grey, clay, green, blue, gold), gold leads
+   TYPE Rubik 700/800 display + Inter text
+   LAYOUT laptop: form left, sticky staircase + export right; phone: title, staircase, form, export */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#121318);--ink:light-dark(#15161c,#eceef3);--mut:light-dark(#5b6070,#a2a7b5);--line:light-dark(#e3e5ea,#2a2d36);--panel:light-dark(#f6f7f9,#1a1c23);--field:light-dark(#ffffff,#0f1015);--gold:#f08c00;--v0:#7b818e;--v1:#b0754f;--v2:#2f9e44;--v3:#1c7ed6;--v4:#f08c00}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(20px,3vw,40px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1{font:800 clamp(32px,4.4vw,46px)/1.05 Rubik,sans-serif;letter-spacing:-.02em;margin:0}
+h2{font:700 22px/1.2 Rubik,sans-serif;margin:0 0 12px}
+.sub{color:var(--mut);margin:8px 0 0;max-width:60ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:32px;align-items:start;margin-top:24px}
+.side{position:sticky;top:16px;display:grid;gap:16px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+input,textarea,select{width:100%;font:16px/1.45 Inter,sans-serif;color:var(--ink);background:var(--field);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+textarea{resize:vertical;min-height:84px}
+input:focus,textarea:focus{outline:2px solid var(--gold);outline-offset:1px;border-color:transparent}
+.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(9.5em,1fr));gap:12px}
+.crit{border-top:1px solid var(--line);padding-block:18px}
+.crit:first-of-type{border-top:0;padding-top:4px}
+.ch{display:flex;flex-wrap:wrap;gap:6px 12px;align-items:baseline;justify-content:space-between;margin-bottom:8px}
+.ch b{font:700 18px Rubik,sans-serif}
+.ch span{color:var(--mut);font-size:14px}
+.seg{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.seg button{font:500 14px Inter,sans-serif;min-height:38px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.seg button:hover{border-color:var(--mut)}
+.seg button[aria-pressed=true]{color:#fff;border-color:transparent;background:var(--c)}
+.hint{font-size:14px;color:var(--mut);margin:6px 0 0}
+.stairs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;align-items:end;height:230px}
+.step{position:relative;border-radius:8px 8px 4px 4px;background:color-mix(in srgb,var(--c) 18%,var(--panel));border:1px solid color-mix(in srgb,var(--c) 45%,transparent);display:flex;flex-direction:column;justify-content:flex-start;align-items:center;padding:6px 3px;gap:4px;transition:background .25s}
+.step.on{background:var(--c);border-color:var(--c)}
+.step.on .dot{background:#fff;color:var(--c)}
+.step.sug{outline:2px dashed var(--c);outline-offset:3px}
+.dot{font:600 11px Inter,sans-serif;background:var(--c);color:#fff;border-radius:999px;padding:1px 6px;white-space:nowrap}
+.names{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:8px;text-align:center;font:600 13px Inter,sans-serif}
+.verdict{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.verdict strong{font:800 30px/1 Rubik,sans-serif;color:var(--vc,var(--mut))}
+.verdict small{color:var(--mut);font-size:14px}
+.acts{display:flex;flex-wrap:wrap;gap:8px}
+.btn{font:600 15px Inter,sans-serif;min-height:44px;padding:8px 16px;border-radius:10px;border:1px solid var(--line);background:var(--field);color:var(--ink);cursor:pointer}
+.btn.main{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btn:hover{filter:brightness(1.08)}
+.msg{font-size:14px;color:var(--mut);min-height:1.4em;margin:8px 0 0}
+pre{background:var(--field);border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 ui-monospace,Menlo,monospace;white-space:pre-wrap;overflow-wrap:anywhere;max-height:300px;overflow:auto;margin:0}
+details summary{cursor:pointer;font-weight:600}
+[hidden]{display:none!important}
+.confirm{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:14px}
+.sec{margin-top:28px}
+.back{display:inline-flex;align-items:center;gap:6px;font:600 14px Inter,sans-serif;color:var(--mut);text-decoration:none;margin-bottom:14px}
+.back:hover{color:var(--ink)}
+.head{display:flex;gap:16px;align-items:center}
+.head img{width:72px;height:72px;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,.25);flex:none}
+.head img[hidden]{display:none}
+@media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}.stairs{height:170px}}
+@media(prefers-reduced-motion:reduce){.step{transition:none}}
+</style>
+
+<div class="band"><div class="wrap">
+  <a class="back" href="./">← Volver a la estantería</a>
+  <div class="head"><img id="cover" alt="" hidden><div><h1>Review de juego</h1>
+  <p class="sub">Escribe tu opinión criterio por criterio. La escalera muestra dónde cae cada uno y te sugiere un veredicto. Al final, descarga el .md para que Claude escriba el libreto. Se guarda sola en este dispositivo.</p></div></div>
+
+  <div class="grid">
+    <main>
+      <section class="card">
+        <h2>El juego</h2>
+        <div class="meta">
+          <div><label for="game">Juego</label><input id="game"></div>
+          <div><label for="year">Año original</label><input id="year" inputmode="numeric"></div>
+          <div><label for="studio">Estudio</label><input id="studio"></div>
+          <div><label for="ver">Versión en Switch</label><input id="ver"></div>
+          <div><label for="hours">Horas jugadas</label><input id="hours" placeholder="p. ej. 4"></div>
+          <div><label for="ep">Episodio n.º</label><input id="ep" inputmode="numeric"></div>
+        </div>
+        <div style="margin-top:12px"><label for="series">Nombre de la serie</label><input id="series" placeholder="Escríbelo cuando lo tengas"></div>
+        <div style="margin-top:12px"><label for="intro">Presentación de la serie (solo para el episodio 1)</label><textarea id="intro" placeholder="¿Por qué empiezas esta serie? ¿Cómo funciona la escala de Basura a Histórico? ¿Qué juegos vienen?"></textarea></div>
+      </section>
+
+      <section class="card sec">
+        <h2>Criterios</h2>
+        <div id="crits"></div>
+      </section>
+
+      <section class="card sec">
+        <h2>Cierre</h2>
+        <div style="display:grid;gap:12px">
+          <div><label for="best">Mejor momento</label><textarea id="best"></textarea></div>
+          <div><label for="worst">Peor momento</label><textarea id="worst"></textarea></div>
+          <div><label for="who">¿A quién se lo recomiendo?</label><textarea id="who"></textarea></div>
+          <div><label>Veredicto final</label><div class="seg" id="finalSeg"></div><p class="hint" id="finalHint"></p></div>
+          <div><label for="line">Frase para el cierre del video</label><input id="line"></div>
+          <div><label for="notes">Anécdotas o notas extra</label><textarea id="notes" placeholder="Recuerdos, datos curiosos, chistes que quieras meter"></textarea></div>
+        </div>
+      </section>
+    </main>
+
+    <aside class="side">
+      <section class="card" aria-label="Veredicto">
+        <div class="verdict"><strong id="vName">Sin veredicto</strong><small id="vNote">Marca los criterios</small></div>
+        <div class="stairs" id="stairs"></div>
+        <div class="names" id="names"></div>
+      </section>
+      <section class="card">
+        <h2>Exportar para el libreto</h2>
+        <div class="acts">
+          <button class="btn main" id="dl" type="button">Descargar .md</button>
+          <button class="btn" id="cp" type="button">Copiar texto</button>
+          <button class="btn" id="reset" type="button">Borrar review</button>
+        </div>
+        <div class="confirm" id="confirm" hidden>¿Borrar esta review y empezar de cero? <button class="btn" id="yes" type="button">Sí, borrar</button><button class="btn" id="no" type="button">Cancelar</button></div>
+        <p class="msg" id="msg" role="status"></p>
+        <details><summary>Ver el Markdown</summary><pre id="md"></pre></details>
+      </section>
+    </aside>
+  </div>
+</div></div>
+
+<script src="data.js"></script>
+<script>
+{
+const V=["Basura","Olvidable","Buen rato","Joya","Histórico"];
+const C=[
+ ["jug","Jugabilidad","¿Es divertido jugarlo?"],
+ ["env","¿Cómo envejeció?","¿Se siente bien hoy, en controles y gráficos?"],
+ ["imp","Impacto histórico","¿Influyó en otros juegos o en la industria?"],
+ ["his","Historia y personalidad","¿Su mundo, humor o historia te atrapan?"],
+ ["art","Arte y sonido","¿Cómo se ve y cómo suena?"],
+ ["mas","Factor “una más”","¿Dan ganas de seguir o repetir?"],
+ ["sw","Experiencia en Switch","¿Qué tan buena es esta versión?"]];
+const SHORT={jug:"Jugab.",env:"Edad",imp:"Impacto",his:"Historia",art:"Arte",mas:"Una más",sw:"Switch"};
+const FIELDS=["game","year","studio","ver","hours","ep","series","intro","best","worst","who","line","notes"];
+// Juego elegido en la estantería (review.html?id=...)
+const GID=new URLSearchParams(location.search).get("id");
+const G=(window.GAMES||[]).find(g=>g.id===GID)||null;
+const base=()=>G?{game:G.title,year:String(G.anio??G.year??""),studio:G.estudio||"",ver:G.versionSwitch||`${G.title} (${G.year})`}:{game:"",year:"",studio:"",ver:""};
+const blank=()=>Object.assign({game:"",year:"",studio:"",ver:"",hours:"",ep:"",series:"",intro:"",best:"",worst:"",who:"",line:"",notes:"",final:null,verdict:null,v:{},c:{}},base());
+// Cada juego guarda su propia review
+const KEY=G?"review-juego-v1:"+G.id:"review-juego-v1";
+let S=blank();
+const $=id=>document.getElementById(id);
+
+const cv=i=>`var(--v${i})`;
+const segHTML=(name)=>V.map((v,i)=>`<button type="button" data-g="${name}" data-i="${i}" style="--c:${cv(i)}" aria-pressed="false">${v}</button>`).join("");
+$("crits").innerHTML=C.map(([k,n,q])=>`<div class="crit"><div class="ch"><b>${n}</b><span>${q}</span></div><div class="seg" role="group" aria-label="${n}">${segHTML(k)}</div><label for="c_${k}" style="position:absolute;left:-9999px">Comentario: ${n}</label><textarea id="c_${k}" data-c="${k}" placeholder="Tu comentario"></textarea></div>`).join("");
+$("finalSeg").innerHTML=segHTML("final");
+$("stairs").innerHTML=V.map((v,i)=>`<div class="step" id="st${i}" style="--c:${cv(i)};height:${24+i*19}%"></div>`).join("");
+$("names").innerHTML=V.map((v,i)=>`<div style="color:${cv(i)}">${v}</div>`).join("");
+
+function suggest(){
+  const vals=C.filter(c=>c[0]!=="sw").map(c=>S.v[c[0]]).filter(x=>x!=null).sort((a,b)=>a-b);
+  if(!vals.length) return null;
+  let s=vals[Math.floor((vals.length-1)/2)];
+  if(S.v.jug!=null) s=Math.min(s,S.v.jug+1);
+  if(s===4 && !(S.v.imp===4 && (S.v.jug??0)>=3)) s=3;
+  if(S.v.sw!=null && S.v.sw<=1 && s>0) s-=1;
+  return s;
+}
+const finalIdx=()=>S.final!=null?S.final:suggest();
+
+function md(){
+  const f=finalIdx(), t=x=>(x||"").trim()||"_(sin comentario)_";
+  const L=[];
+  L.push(`# Review: ${S.game||"Juego sin nombre"}`,"");
+  L.push(`> Material para el libreto del episodio ${S.ep||"?"} de la serie${S.series?` “${S.series}”`:""} del canal La Opinión de Luigi.`);
+  L.push("> Escribe el libreto en español de Colombia, tono cálido y cercano, de unos 8 a 10 minutos. Usa mis opiniones tal como están: no inventes experiencias, momentos ni datos que no aparezcan aquí. Incluye sugerencias de tomas entre corchetes.","");
+  if(S.ep==="1"||S.intro.trim()){L.push("## Presentación de la serie (episodio 1)",t(S.intro),"","Explica la dinámica: pruebo juegos históricos de mi lista de Nintendo Switch y les doy un veredicto en una escala sin números: Basura < Olvidable < Buen rato < Joya < Histórico.","");}
+  L.push("## Datos del juego",`- **Juego:** ${S.game}`,`- **Año original:** ${S.year}`,`- **Estudio:** ${S.studio}`,`- **Versión en Switch:** ${S.ver}`,`- **Horas jugadas:** ${S.hours||"—"}`,"");
+  L.push(`## Veredicto final: **${f!=null?V[f]:"sin decidir"}**${S.final==null&&f!=null?" (sugerido por la rúbrica)":""}`,"Escala: Basura < Olvidable < Buen rato < Joya < Histórico. Revélalo al final del video, no al inicio.","");
+  L.push("## Evaluación por criterio");
+  C.forEach(([k,n])=>{L.push("",`### ${n}: ${S.v[k]!=null?V[S.v[k]]:"sin veredicto"}`,t(S.c[k]));});
+  L.push("","## Mejor momento",t(S.best),"","## Peor momento",t(S.worst),"","## ¿A quién se lo recomiendo?",t(S.who),"","## Frase de cierre",t(S.line));
+  if(S.notes.trim()) L.push("","## Anécdotas y notas extra",S.notes.trim());
+  return L.join("\n")+"\n";
+}
+
+function render(){
+  document.querySelectorAll(".seg button").forEach(b=>{const g=b.dataset.g,i=+b.dataset.i;b.setAttribute("aria-pressed",String(g==="final"?S.final===i:S.v[g]===i));});
+  const sug=suggest(), f=finalIdx();
+  V.forEach((v,i)=>{const st=$("st"+i);st.classList.toggle("on",f===i);st.classList.toggle("sug",sug===i&&S.final!=null&&S.final!==sug);st.innerHTML=C.filter(c=>S.v[c[0]]===i).map(c=>`<span class="dot">${SHORT[c[0]]}</span>`).join("");});
+  $("vName").textContent=f!=null?V[f]:"Sin veredicto";
+  $("vName").style.setProperty("--vc",f!=null?cv(f):"var(--mut)");
+  $("vNote").textContent=f==null?"Marca los criterios":S.final==null?"Sugerido por la rúbrica":(sug!=null&&sug!==S.final?`Tu decisión · la rúbrica sugiere ${V[sug]}`:"Tu decisión");
+  $("finalHint").textContent=sug!=null?`La rúbrica sugiere: ${V[sug]}. Toca de nuevo tu elección para volver a la sugerencia.`:"Marca los criterios para ver una sugerencia.";
+  $("md").textContent=md();
+  S.verdict=f;
+  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+}
+
+function fill(){FIELDS.forEach(k=>{$(k).value=S[k]||"";});C.forEach(([k])=>{$("c_"+k).value=S.c[k]||"";});render();}
+
+document.addEventListener("click",e=>{const b=e.target.closest(".seg button");if(!b)return;const g=b.dataset.g,i=+b.dataset.i;if(g==="final")S.final=S.final===i?null:i;else S.v[g]=S.v[g]===i?undefined:i;if(S.v[g]===undefined)delete S.v[g];render();});
+document.addEventListener("input",e=>{const el=e.target;if(el.dataset.c)S.c[el.dataset.c]=el.value;else if(FIELDS.includes(el.id))S[el.id]=el.value;render();});
+
+const say=t=>{$("msg").textContent=t;};
+const fname=()=>"review-"+((S.game||"juego").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"juego")+".md";
+let dlns=null;
+Promise.resolve(window.claude?.use?.("downloads")).then(d=>{dlns=d||null;}).catch(()=>{});
+$("dl").addEventListener("click",async()=>{
+  if(!dlns){
+    try{const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([md()],{type:"text/markdown;charset=utf-8"}));a.download=fname();document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),2000);say("Listo: "+fname()+" descargado.");}
+    catch(e){say("No se pudo descargar: usa “Copiar texto”.");}
+    return;
+  }
+  try{await dlns.save({filename:fname(),data:md()});say("Listo: "+fname()+" descargado.");}
+  catch(err){const c=err&&err.code;say(c==="declined"?"Descarga cancelada.":c==="rate_limited"?"Espera un momento y vuelve a intentar.":"No se pudo descargar: usa “Copiar texto”.");}
+});
+$("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(md());say("Copiado. Pégalo en un archivo .md o directo en el chat con Claude.");}catch(e){say("No se pudo copiar: abre “Ver el Markdown” y selecciónalo a mano.");$("md").parentElement.open=true;}});
+$("reset").addEventListener("click",()=>{$("confirm").hidden=false;});
+$("no").addEventListener("click",()=>{$("confirm").hidden=true;});
+$("yes").addEventListener("click",()=>{S=blank();$("confirm").hidden=true;fill();say("Review borrada.");});
+
+function start(){
+  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
+  if(saved) S=Object.assign(blank(),saved,{v:saved.v||{},c:saved.c||{}});
+  if(G){
+    const img=$("cover");img.src=G.cover;img.hidden=false;
+    document.title="Review: "+G.title;
+  }
+  fill();
+}
+start();
+}
+</script>
+<script>
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).catch(()=>{}));}
+</script>
+</body></html>
