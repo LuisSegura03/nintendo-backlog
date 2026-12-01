@@ -68,6 +68,11 @@ details summary{cursor:pointer;font-weight:600}
 .head{display:flex;gap:16px;align-items:center}
 .head img{width:72px;height:72px;border-radius:12px;object-fit:cover;box-shadow:0 4px 12px rgba(0,0,0,.25);flex:none}
 .head img[hidden]{display:none}
+.savestate{font-size:14px;color:var(--mut);margin:0 0 12px}
+.savestate.dirty{color:#c2410c;font-weight:600}
+.savestate.ok{color:#2f9e44;font-weight:600}
+.fab{display:none}
+@media(max-width:860px){.fab{display:block;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:20;box-shadow:0 6px 18px rgba(0,0,0,.3)}body{padding-bottom:84px}}
 @media(max-width:860px){.grid{grid-template-columns:minmax(0,1fr)}.side{position:static;order:-1}.stairs{height:170px}}
 @media(prefers-reduced-motion:reduce){.step{transition:none}}
 </style>
@@ -75,7 +80,7 @@ details summary{cursor:pointer;font-weight:600}
 <div class="band"><div class="wrap">
   <a class="back" href="./">← Volver a la estantería</a>
   <div class="head"><img id="cover" alt="" hidden><div><h1>Review de juego</h1>
-  <p class="sub">Escribe tu opinión criterio por criterio. La escalera muestra dónde cae cada uno y te sugiere un veredicto. Al final, descarga el .md para que Claude escriba el libreto. Se guarda sola en este dispositivo.</p></div></div>
+  <p class="sub">Escribe tu opinión criterio por criterio. La escalera muestra dónde cae cada uno y te sugiere un veredicto. Al final, descarga el .md para que Claude escriba el libreto. Pulsa “Guardar review” para conservarla (también con Ctrl+S).</p></div></div>
 
   <div class="grid">
     <main>
@@ -118,9 +123,11 @@ details summary{cursor:pointer;font-weight:600}
         <div class="names" id="names"></div>
       </section>
       <section class="card">
-        <h2>Exportar para el libreto</h2>
+        <h2>Guardar y exportar</h2>
+        <p class="savestate" id="saveState" role="status"></p>
         <div class="acts">
-          <button class="btn main" id="dl" type="button">Descargar .md</button>
+          <button class="btn main" id="save" type="button">Guardar review</button>
+          <button class="btn" id="dl" type="button">Descargar .md</button>
           <button class="btn" id="cp" type="button">Copiar texto</button>
           <button class="btn" id="reset" type="button">Borrar review</button>
         </div>
@@ -131,6 +138,7 @@ details summary{cursor:pointer;font-weight:600}
     </aside>
   </div>
 </div></div>
+<button class="btn main fab" id="save2" type="button">Guardar review</button>
 
 <script src="data.js"></script>
 <script>
@@ -153,7 +161,9 @@ const base=()=>G?{game:G.title,year:String(G.anio??G.year??""),studio:G.estudio|
 const blank=()=>Object.assign({game:"",year:"",studio:"",ver:"",hours:"",ep:"",series:"",intro:"",best:"",worst:"",who:"",line:"",notes:"",final:null,verdict:null,v:{},c:{}},base());
 // Cada juego guarda su propia review
 const KEY=G?"review-juego-v1:"+G.id:"review-juego-v1";
-let S=blank();
+// Borrador: lo que escribes sin pulsar "Guardar" (para no perderlo si cierras)
+const DKEY=G?"review-borrador-v1:"+G.id:"review-borrador-v1";
+let S=blank(), dirty=false, savedAt=null;
 const $=id=>document.getElementById(id);
 
 const cv=i=>`var(--v${i})`;
@@ -200,13 +210,32 @@ function render(){
   $("finalHint").textContent=sug!=null?`La rúbrica sugiere: ${V[sug]}. Toca de nuevo tu elección para volver a la sugerencia.`:"Marca los criterios para ver una sugerencia.";
   $("md").textContent=md();
   S.verdict=f;
-  try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}
+  if(dirty){try{localStorage.setItem(DKEY,JSON.stringify(S));}catch(e){}}
+  saveUI();
+}
+
+function saveUI(){
+  const el=$("saveState");
+  const when=typeof savedAt==="number"?" · "+new Date(savedAt).toLocaleString("es-CO",{day:"numeric",month:"short",hour:"2-digit",minute:"2-digit"}):"";
+  el.textContent=dirty?"● Tienes cambios sin guardar":savedAt?"✓ Review guardada"+when:"Aún no has guardado esta review";
+  el.className="savestate"+(dirty?" dirty":savedAt?" ok":"");
+  $("save2").textContent=dirty||!savedAt?"Guardar review":"✓ Guardada";
+}
+
+function saveReview(){
+  try{
+    S.savedAt=Date.now();
+    localStorage.setItem(KEY,JSON.stringify(S));
+    localStorage.removeItem(DKEY);
+    dirty=false; savedAt=S.savedAt; saveUI();
+    say("Review guardada. Ya aparece en la estantería.");
+  }catch(e){say("No se pudo guardar en este navegador (¿modo privado?). Usa “Copiar texto” para no perderla.");}
 }
 
 function fill(){FIELDS.forEach(k=>{$(k).value=S[k]||"";});C.forEach(([k])=>{$("c_"+k).value=S.c[k]||"";});render();}
 
-document.addEventListener("click",e=>{const b=e.target.closest(".seg button");if(!b)return;const g=b.dataset.g,i=+b.dataset.i;if(g==="final")S.final=S.final===i?null:i;else S.v[g]=S.v[g]===i?undefined:i;if(S.v[g]===undefined)delete S.v[g];render();});
-document.addEventListener("input",e=>{const el=e.target;if(el.dataset.c)S.c[el.dataset.c]=el.value;else if(FIELDS.includes(el.id))S[el.id]=el.value;render();});
+document.addEventListener("click",e=>{const b=e.target.closest(".seg button");if(!b)return;dirty=true;const g=b.dataset.g,i=+b.dataset.i;if(g==="final")S.final=S.final===i?null:i;else S.v[g]=S.v[g]===i?undefined:i;if(S.v[g]===undefined)delete S.v[g];render();});
+document.addEventListener("input",e=>{const el=e.target;if(el.dataset.c)S.c[el.dataset.c]=el.value;else if(FIELDS.includes(el.id))S[el.id]=el.value;else return;dirty=true;render();});
 
 const say=t=>{$("msg").textContent=t;};
 const fname=()=>"review-"+((S.game||"juego").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"")||"juego")+".md";
@@ -224,16 +253,29 @@ $("dl").addEventListener("click",async()=>{
 $("cp").addEventListener("click",async()=>{try{await navigator.clipboard.writeText(md());say("Copiado. Pégalo en un archivo .md o directo en el chat con Claude.");}catch(e){say("No se pudo copiar: abre “Ver el Markdown” y selecciónalo a mano.");$("md").parentElement.open=true;}});
 $("reset").addEventListener("click",()=>{$("confirm").hidden=false;});
 $("no").addEventListener("click",()=>{$("confirm").hidden=true;});
-$("yes").addEventListener("click",()=>{S=blank();$("confirm").hidden=true;fill();say("Review borrada.");});
+$("yes").addEventListener("click",()=>{try{localStorage.removeItem(KEY);localStorage.removeItem(DKEY);}catch(e){}S=blank();dirty=false;savedAt=null;$("confirm").hidden=true;fill();say("Review borrada.");});
+$("save").addEventListener("click",saveReview);
+$("save2").addEventListener("click",saveReview);
+document.addEventListener("keydown",e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==="s"){e.preventDefault();saveReview();}});
+// Avisar antes de salir con cambios sin guardar
+window.addEventListener("beforeunload",e=>{if(dirty){e.preventDefault();e.returnValue="";}});
+document.querySelector(".back").addEventListener("click",e=>{
+  if(!dirty) return;
+  if(confirm("Tienes cambios sin guardar. ¿Salir sin guardarlos?")){dirty=false;try{localStorage.removeItem(DKEY);}catch(_){}}
+  else e.preventDefault();
+});
 
 function start(){
-  let saved=null;try{saved=JSON.parse(localStorage.getItem(KEY)||"null");}catch(e){}
-  if(saved) S=Object.assign(blank(),saved,{v:saved.v||{},c:saved.c||{}});
+  let saved=null,draft=null;
+  try{saved=JSON.parse(localStorage.getItem(KEY)||"null");draft=JSON.parse(localStorage.getItem(DKEY)||"null");}catch(e){}
+  if(saved){S=Object.assign(blank(),saved,{v:saved.v||{},c:saved.c||{}});savedAt=saved.savedAt||true;}
+  if(draft){S=Object.assign(blank(),draft,{v:draft.v||{},c:draft.c||{}});dirty=true;}
   if(G){
     const img=$("cover");img.src=G.cover;img.hidden=false;
     document.title="Review: "+G.title;
   }
   fill();
+  if(draft) say("Recuperé cambios que no habías guardado. Pulsa “Guardar review” para conservarlos.");
 }
 start();
 }
